@@ -64,6 +64,15 @@
     "sprintf-js": "^1.0.3",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
+    },
+    "@jest/reporters": {
+      "glob": "^14.0.7"
+    },
+    "jest-config": {
+      "glob": "^14.0.7"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.7"
     }
   },
   "engines": {
