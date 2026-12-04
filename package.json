@@ -4,7 +4,7 @@
     "url": "https://github.com/sponsors/ravidorr"
   },
   "name": "eslint-plugin-no-em-dash",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "ESLint rule to disallow em dash characters in code",
   "type": "module",
   "exports": {
@@ -64,6 +64,15 @@
     "sprintf-js": "^1.0.3",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
+    },
+    "@jest/reporters": {
+      "glob": "^14.0.7"
+    },
+    "jest-config": {
+      "glob": "^14.0.7"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.7"
     }
   },
   "engines": {

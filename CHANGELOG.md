@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.16] - 2026-12-04
+
+### Fixed
+
+- Resolve remaining dev dependency `npm audit` vulnerabilities (`glob` override for Jest packages and lockfile updates).
+
 ## [1.0.15] - 2026-10-28
 
 ### Fixed
