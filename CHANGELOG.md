@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.17] - 2026-12-13
+
+### Fixed
+
+- Resolve the `glob` Dependabot alert (GHSA-c6wh-w8c3-cv3g) by overriding `glob` for `test-exclude` to `^14.0.7`. Remove the override once `test-exclude` ships a patched `glob`.
+
 ## [1.0.16] - 2026-12-04
 
 ### Fixed
