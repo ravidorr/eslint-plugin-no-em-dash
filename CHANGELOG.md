@@ -8,7 +8,11 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-- Resolve the `glob` Dependabot alert (GHSA-c6wh-w8c3-cv3g) by overriding `glob` for `test-exclude` to `^14.0.7`. Remove the override once `test-exclude` ships a patched `glob`.
+- Resolve the `glob` Dependabot alert (GHSA-c6wh-w8c3-cv3g) by overriding `test-exclude` (via `babel-plugin-istanbul`) to `^8.0.0` with patched `glob` and `minimatch`.
+
+### Changed
+
+- Development tooling now requires Node.js 20 or later (`.nvmrc` and the CI matrix drop 18.x). The published plugin still supports Node.js >= 18.18.0.
 
 ## [1.0.16] - 2026-12-04
 
