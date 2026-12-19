@@ -150,7 +150,10 @@ ruleTester.run("no-em-dash (dashes option)", rule, {
     // Group "lookalike" does not include style dashes
     { code: 'const a = "\u2014 \u2013";', options: [{ dashes: ["lookalike"] }] },
     // Hyphen-minus is never flagged
-    { code: 'const a = "a-b";', options: [{ dashes: ["all"] }] }
+    { code: 'const a = "a-b";', options: [{ dashes: ["all"] }] },
+    // An explicit escape is visible in the source, so non-em dashes written that way are allowed
+    { code: 'const a = "\\u2212 \\u2013";', options: [{ dashes: ["all"] }] },
+    { code: "const a = `\\u2212`;", options: [{ dashes: ["all"] }] }
   ],
   invalid: [
     {
@@ -162,6 +165,11 @@ ruleTester.run("no-em-dash (dashes option)", rule, {
       code: 'const a = "\u2212 5";',
       options: [{ dashes: ["minus"] }],
       errors: [{ messageId: "noDash", data: { name: "Minus sign", codePoint: "U+2212" } }]
+    },
+    // Em dash written as an escape in a string literal is still reported (unchanged behavior)
+    {
+      code: 'const a = "\\u2014";',
+      errors: [{ messageId: "noEmDash" }]
     },
     // Em dash in a string still uses the original message
     {
@@ -245,6 +253,25 @@ ruleTester.run("no-em-dash (checkComments option)", rule, {
       code: 'const a = "\u2014"; // \u2014',
       options: [{ checkComments: true }],
       errors: [{ messageId: "noEmDash" }, { messageId: "noDash" }]
+    },
+    // Windows line endings do not shift positions
+    {
+      code: "const a = 1;\r\n// a \u2014 b\r\nconst b = 2;",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 2, column: 6, endColumn: 7 }]
+    },
+    // Shebang comment
+    {
+      code: "#!/usr/bin/env node \u2014\nconst a = 1;",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 21, endColumn: 22 }]
+    },
+    // HTML-like comments have longer delimiters
+    {
+      code: "<!-- a \u2014 b",
+      languageOptions: { sourceType: "script" },
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 8, endColumn: 9 }]
     }
   ]
 });

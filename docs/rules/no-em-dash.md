@@ -1,6 +1,6 @@
 # no-em-dash
 
-Disallow em dash characters in string literals and template literals.
+Disallow em dash characters in string literals and template literals. Optionally covers other dashes, comments and JSX text.
 
 ## Rule Details
 
@@ -88,7 +88,7 @@ Groups:
 - `lookalike`: `hyphen`, `non-breaking-hyphen`, `figure`, `minus`, `small-em`, `small-hyphen`. These look like `-` but are different characters, so they break CLI flags, regexes and string comparisons.
 - `all`: every dash above
 
-The ordinary hyphen-minus (U+002D) is never reported. There is no autofix, because the right replacement depends on context (for example, a minus sign or an en dash in a range may need to stay).
+The ordinary hyphen-minus (U+002D) is never reported. For every dash except the em dash, a character written as an escape sequence (for example `"\\u2212"`) is allowed, since the escape is visible in the source; the em dash keeps its original behavior and is reported either way. There is no autofix, because the right replacement depends on context (for example, a minus sign or an en dash in a range may need to stay).
 
 ### `checkComments`
 

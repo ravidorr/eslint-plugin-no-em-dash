@@ -75,7 +75,7 @@ Or use the recommended config:
 
 ### no-em-dash
 
-Disallows em dash characters (U+2014) in string literals and template literals.
+Disallows em dash characters (U+2014) in string literals and template literals. Other dashes, comments and JSX text can be added through options.
 
 #### Why?
 
