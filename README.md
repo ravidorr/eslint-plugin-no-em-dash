@@ -87,8 +87,8 @@ Disallows em dash characters (U+2014) in string literals and template literals. 
 Examples of **incorrect** code:
 
 ```js
-const message = "Hello - world";  // em dash
-const template = `Status - OK`;   // em dash
+const message = "Hello — world";  // em dash
+const template = `Status — OK`;   // em dash
 ```
 
 Examples of **correct** code:

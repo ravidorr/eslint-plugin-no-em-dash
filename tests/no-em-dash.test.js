@@ -317,23 +317,194 @@ jsxTester.run("no-em-dash (checkJSXText option)", rule, {
   ]
 });
 
+const DASH_TABLE = [
+  ["em", "\u2014", "Em dash", "U+2014"],
+  ["en", "\u2013", "En dash", "U+2013"],
+  ["horizontal-bar", "\u2015", "Horizontal bar", "U+2015"],
+  ["two-em", "\u2E3A", "Two-em dash", "U+2E3A"],
+  ["three-em", "\u2E3B", "Three-em dash", "U+2E3B"],
+  ["hyphen", "\u2010", "Hyphen", "U+2010"],
+  ["non-breaking-hyphen", "\u2011", "Non-breaking hyphen", "U+2011"],
+  ["figure", "\u2012", "Figure dash", "U+2012"],
+  ["minus", "\u2212", "Minus sign", "U+2212"],
+  ["small-em", "\uFE58", "Small em dash", "U+FE58"],
+  ["small-hyphen", "\uFE63", "Small hyphen-minus", "U+FE63"]
+];
+
+// Each name selects exactly its own character, reported with its own label and code point
+const perDashValid = [];
+const perDashInvalid = [];
+for (const [name, char, label, codePoint] of DASH_TABLE) {
+  for (const [otherName, otherChar] of DASH_TABLE) {
+    if (otherName !== name) {
+      perDashValid.push({ code: `const a = "${otherChar}";`, options: [{ dashes: [name] }] });
+    }
+  }
+  perDashInvalid.push({
+    code: `const a = "${char}";`,
+    options: [{ dashes: [name] }],
+    errors: [
+      name === "em"
+        ? { messageId: "noEmDash" }
+        : { messageId: "noDash", data: { name: label, codePoint } }
+    ]
+  });
+}
+
+ruleTester.run("no-em-dash (per-dash table)", rule, {
+  valid: perDashValid,
+  invalid: perDashInvalid
+});
+
+ruleTester.run("no-em-dash (option interactions)", rule, {
+  valid: [
+    // An escape written next to nothing literal is allowed for non-em dashes
+    { code: "const a = `\\u2014`;" },
+    // Selecting dashes does not switch on comments or JSX text
+    { code: "// \u2013", options: [{ dashes: ["en"] }] },
+    // Empty options object behaves like the default
+    { code: "// \u2014\nconst a = 1;", options: [{}] },
+    // Comments honor the selected set: em is not selected here
+    { code: "// \u2014", options: [{ checkComments: true, dashes: ["en"] }] }
+  ],
+  invalid: [
+    // Empty options object still reports em dashes in strings
+    { code: 'const a = "\u2014";', options: [{}], errors: [{ messageId: "noEmDash" }] },
+    // Overlapping names and groups report each character once
+    {
+      code: 'const a = "\u2014 \u2013";',
+      options: [{ dashes: ["style", "em", "en", "all"] }],
+      errors: [{ messageId: "noEmDash" }, { messageId: "noDash" }]
+    },
+    // "all" equals "style" plus "lookalike": eleven distinct characters, eleven errors
+    {
+      code: `const a = "${DASH_TABLE.map(([, char]) => char).join(" ")}";`,
+      options: [{ dashes: ["style", "lookalike"] }],
+      errors: Array(11).fill(null).map((_, i) => (i === 0 ? { messageId: "noEmDash" } : { messageId: "noDash" }))
+    },
+    // A literal dash next to an escaped one: only the literal is reported for non-em dashes
+    {
+      code: 'const a = "\u2013 \\u2013";',
+      options: [{ dashes: ["en"] }],
+      errors: [{ messageId: "noDash" }]
+    },
+    // Em dash literal plus escape in a string: both are reported once each
+    {
+      code: 'const a = "\u2014 \\u2014";',
+      errors: [{ messageId: "noEmDash" }, { messageId: "noEmDash" }]
+    },
+    {
+      code: 'const a = "\u2014 \\u2014 \u2013";',
+      options: [{ dashes: ["all"] }],
+      errors: [{ messageId: "noEmDash" }, { messageId: "noEmDash" }, { messageId: "noDash" }]
+    }
+  ]
+});
+
+ruleTester.run("no-em-dash (more comment positions)", rule, {
+  valid: [],
+  invalid: [
+    // Dash at the very start of the comment value
+    {
+      code: "//\u2014",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 3, endColumn: 4 }]
+    },
+    // JSDoc-style comment
+    {
+      code: "/** a \u2014 b */",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 7, endColumn: 8 }]
+    },
+    // CRLF inside a block comment
+    {
+      code: "/* one\r\n two \u2014 three */",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 2, column: 6, endColumn: 7 }]
+    },
+    // HTML-like close comment has a 3 character delimiter
+    {
+      code: "--> a \u2014 b",
+      languageOptions: { sourceType: "script" },
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 7, endColumn: 8 }]
+    }
+  ]
+});
+
+jsxTester.run("no-em-dash (more JSX text)", rule, {
+  valid: [
+    // A decoded entity that is not a selected dash stays valid
+    { code: "const a = <p>a &ndash; b</p>;", options: [{ checkJSXText: true }] },
+    // Comment inside a JSX expression is only checked with checkComments
+    { code: "const a = <p>{/* \u2014 */}</p>;", options: [{ checkJSXText: true }] }
+  ],
+  invalid: [
+    // Several dashes in one text node are each reported at their own position
+    {
+      code: "const a = <p>a \u2014 b \u2014 c</p>;",
+      options: [{ checkJSXText: true }],
+      errors: [
+        { messageId: "noDash", line: 1, column: 16, endColumn: 17 },
+        { messageId: "noDash", line: 1, column: 20, endColumn: 21 }
+      ]
+    },
+    // CRLF in JSX text keeps positions exact
+    {
+      code: "const a = (\r\n  <p>\r\n    one \u2013 two\r\n  </p>\r\n);",
+      options: [{ checkJSXText: true, dashes: ["en"] }],
+      errors: [{ messageId: "noDash", line: 3, column: 9 }]
+    },
+    // Entity fallback: report spans the whole text node, one error per dash
+    {
+      code: "const a = <p>&amp; \u2014 \u2014</p>;",
+      options: [{ checkJSXText: true }],
+      errors: [
+        { messageId: "noDash", line: 1, column: 14, endColumn: 23 },
+        { messageId: "noDash", line: 1, column: 14, endColumn: 23 }
+      ]
+    },
+    // Numeric entity decodes to an em dash
+    {
+      code: "const a = <p>a &#8212; b</p>;",
+      options: [{ checkJSXText: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 14 }]
+    },
+    // Comments inside JSX expression containers are comments
+    {
+      code: "const a = <p>{/* \u2014 */}</p>;",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 18 }]
+    }
+  ]
+});
+
 describe("Rule schema", () => {
-  const lint = (ruleOptions) =>
-    new Linter().verify("const a = 1;", {
+  const lint = (ruleOptions, code = "const a = 1;") =>
+    new Linter().verify(code, {
       plugins: { x: { rules: { r: rule } } },
       rules: { "x/r": ["error", ...ruleOptions] }
     });
 
-  test("rejects unknown dash names", () => {
-    expect(() => lint([{ dashes: ["nope"] }])).toThrow(/allowed values/);
+  test.each([
+    ["unknown dash name", { dashes: ["nope"] }],
+    ["unknown option", { other: true }],
+    ["empty dashes", { dashes: [] }],
+    ["duplicate dashes", { dashes: ["em", "em"] }],
+    ["dashes of the wrong type", { dashes: "em" }],
+    ["non-boolean checkComments", { checkComments: "yes" }],
+    ["non-boolean checkJSXText", { checkJSXText: 1 }]
+  ])("rejects %s", (_label, options) => {
+    expect(() => lint([options])).toThrow();
   });
 
-  test("rejects unknown options", () => {
-    expect(() => lint([{ other: true }])).toThrow(/other/);
-  });
+  test("accepts a valid configuration and applies it", () => {
+    const messages = lint(
+      [{ dashes: ["en", "lookalike"], checkComments: true, checkJSXText: true }],
+      "// a \u2013 b\nconst a = \"\u2212\";"
+    );
 
-  test("accepts a valid configuration", () => {
-    expect(lint([{ dashes: ["en", "lookalike"], checkComments: true, checkJSXText: true }])).toEqual([]);
+    expect(messages.map((message) => message.messageId)).toEqual(["noDash", "noDash"]);
   });
 });
 

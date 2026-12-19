@@ -4,7 +4,7 @@ Disallow em dash characters in string literals and template literals. Optionally
 
 ## Rule Details
 
-This rule reports an error when em dash characters (U+2014) are found in string literals or template literals.
+By default, this rule reports an error when em dash characters (U+2014) are found in string literals or template literals. See [Options](#options) to also report other dashes, comments and JSX text.
 
 ## Why Use This Rule?
 
@@ -19,10 +19,10 @@ This rule reports an error when em dash characters (U+2014) are found in string 
 
 ```js
 // Em dash inserted by auto-correct
-const message = "Hello - world";
+const message = "Hello — world";
 
 // Em dash in template literal
-const greeting = `Welcome - friend`;
+const greeting = `Welcome — friend`;
 ```
 
 ### Correct
@@ -37,7 +37,7 @@ const message = "Hello -- world";
 
 ## What is an Em Dash?
 
-- **Character**: - (long dash)
+- **Character**: — (long dash)
 - **Unicode**: U+2014
 - **Common sources**:
   - macOS: Option + Shift + Hyphen
@@ -46,7 +46,7 @@ const message = "Hello -- world";
 
 **Not to confuse with:**
 - Hyphen: `-` (U+002D) - the regular dash on your keyboard
-- En dash: `-` (U+2013) - slightly shorter than em dash
+- En dash: `–` (U+2013) - slightly shorter than em dash. Reportable through the `dashes` option, see [Options](#options)
 
 ## Options
 
@@ -85,18 +85,18 @@ Array of dash names or groups to report. Default: `["em"]`.
 Groups:
 
 - `style`: `em`, `en`, `horizontal-bar`, `two-em`, `three-em`
-- `lookalike`: `hyphen`, `non-breaking-hyphen`, `figure`, `minus`, `small-em`, `small-hyphen`. These look like `-` but are different characters, so they break CLI flags, regexes and string comparisons.
+- `lookalike`: `hyphen`, `non-breaking-hyphen`, `figure`, `minus`, `small-em`, `small-hyphen`. These look like a hyphen or a dash but are different characters, so they break CLI flags, regexes and string comparisons.
 - `all`: every dash above
 
-The ordinary hyphen-minus (U+002D) is never reported. For every dash except the em dash, a character written as an escape sequence (for example `"\\u2212"`) is allowed, since the escape is visible in the source; the em dash keeps its original behavior and is reported either way. There is no autofix, because the right replacement depends on context (for example, a minus sign or an en dash in a range may need to stay).
+The ordinary hyphen-minus (U+002D) is never reported. For every dash except the em dash, a character written as an escape sequence (for example `"\u2212"`) is allowed, since the escape is visible in the source. The em dash keeps its original behavior: in string literals it is reported even when written as an escape (`"\u2014"`), while in template literals the raw text is checked, so any escape is allowed. There is no autofix, because the right replacement depends on context (for example, a minus sign or an en dash in a range may need to stay).
 
 ### `checkComments`
 
-When `true`, also reports the selected dashes inside line and block comments. Default: `false`.
+When `true`, also reports the selected dashes inside comments (line, block, shebang and HTML-like). Default: `false`.
 
 ### `checkJSXText`
 
-When `true`, also reports the selected dashes in JSX text between tags, such as `<p>a - b</p>`. Default: `false`. JSX attribute strings are string literals and are always checked. When the text uses an HTML entity such as `&mdash;`, the report points at the whole text node instead of the exact character.
+When `true`, also reports the selected dashes in JSX text between tags, such as `<p>a - b</p>`. Default: `false`. JSX attribute strings are string literals and are always checked. When the text node contains an ampersand (for example an HTML entity such as `&amp;` or `&mdash;`), reports point at the whole text node instead of the exact character. HTML entities inside JSX attribute strings are not decoded, so only dashes typed in the source are reported there.
 
 ## When Not To Use It
 
