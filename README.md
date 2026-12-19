@@ -75,7 +75,7 @@ Or use the recommended config:
 
 ### no-em-dash
 
-Disallows em dash characters (U+2014) in string literals and template literals.
+Disallows em dash characters (U+2014) in string literals and template literals. Other dashes, comments and JSX text can be added through options.
 
 #### Why?
 
@@ -87,8 +87,8 @@ Disallows em dash characters (U+2014) in string literals and template literals.
 Examples of **incorrect** code:
 
 ```js
-const message = "Hello - world";  // em dash
-const template = `Status - OK`;   // em dash
+const message = "Hello — world";  // em dash
+const template = `Status — OK`;   // em dash
 ```
 
 Examples of **correct** code:
@@ -97,6 +97,20 @@ Examples of **correct** code:
 const message = "Hello - world";  // regular hyphen
 const template = `Status - OK`;   // regular hyphen
 ```
+
+#### Options
+
+Only em dashes in strings are reported by default. Opt in to more:
+
+```js
+"no-em-dash/no-em-dash": ["error", {
+  dashes: ["em", "en", "minus"], // names, or the groups "style", "lookalike", "all"
+  checkComments: true,           // also check comments (default: false)
+  checkJSXText: true             // also check JSX text (default: false)
+}]
+```
+
+See [docs/rules/no-em-dash.md](docs/rules/no-em-dash.md) for the full list of characters.
 
 ## Releasing
 
