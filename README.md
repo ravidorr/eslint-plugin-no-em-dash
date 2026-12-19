@@ -98,6 +98,20 @@ const message = "Hello - world";  // regular hyphen
 const template = `Status - OK`;   // regular hyphen
 ```
 
+#### Options
+
+Only em dashes in strings are reported by default. Opt in to more:
+
+```js
+"no-em-dash/no-em-dash": ["error", {
+  dashes: ["em", "en", "minus"], // names, or the groups "style", "lookalike", "all"
+  checkComments: true,           // also check comments (default: false)
+  checkJSXText: true             // also check JSX text (default: false)
+}]
+```
+
+See [docs/rules/no-em-dash.md](docs/rules/no-em-dash.md) for the full list of characters.
+
 ## Releasing
 
 Pull requests must include the next version, a `CHANGELOG.md` entry, and an updated `SECURITY.md` supported version. Patch releases are the default; add the `release:minor` or `release:major` label when needed.

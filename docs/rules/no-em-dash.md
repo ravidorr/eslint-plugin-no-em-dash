@@ -50,7 +50,53 @@ const message = "Hello -- world";
 
 ## Options
 
-This rule has no configuration options.
+By default the rule only reports em dashes (U+2014) in string literals and template literals. Everything below is opt-in.
+
+```json
+{
+  "rules": {
+    "no-em-dash/no-em-dash": ["error", {
+      "dashes": ["em", "en", "minus"],
+      "checkComments": true,
+      "checkJSXText": true
+    }]
+  }
+}
+```
+
+### `dashes`
+
+Array of dash names or groups to report. Default: `["em"]`.
+
+| Name | Character | Code point |
+|---|---|---|
+| `em` | em dash | U+2014 |
+| `en` | en dash | U+2013 |
+| `horizontal-bar` | horizontal bar | U+2015 |
+| `two-em` | two-em dash | U+2E3A |
+| `three-em` | three-em dash | U+2E3B |
+| `hyphen` | hyphen | U+2010 |
+| `non-breaking-hyphen` | non-breaking hyphen | U+2011 |
+| `figure` | figure dash | U+2012 |
+| `minus` | minus sign | U+2212 |
+| `small-em` | small em dash | U+FE58 |
+| `small-hyphen` | small hyphen-minus | U+FE63 |
+
+Groups:
+
+- `style`: `em`, `en`, `horizontal-bar`, `two-em`, `three-em`
+- `lookalike`: `hyphen`, `non-breaking-hyphen`, `figure`, `minus`, `small-em`, `small-hyphen`. These look like `-` but are different characters, so they break CLI flags, regexes and string comparisons.
+- `all`: every dash above
+
+The ordinary hyphen-minus (U+002D) is never reported. There is no autofix, because the right replacement depends on context (for example, a minus sign or an en dash in a range may need to stay).
+
+### `checkComments`
+
+When `true`, also reports the selected dashes inside line and block comments. Default: `false`.
+
+### `checkJSXText`
+
+When `true`, also reports the selected dashes in JSX text between tags, such as `<p>a - b</p>`. Default: `false`. JSX attribute strings are string literals and are always checked. When the text uses an HTML entity such as `&mdash;`, the report points at the whole text node instead of the exact character.
 
 ## When Not To Use It
 

@@ -3,7 +3,7 @@
  * @author Raanan Avidor
  */
 
-import { RuleTester } from "eslint";
+import { Linter, RuleTester } from "eslint";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -127,6 +127,187 @@ ruleTester.run("no-em-dash", rule, {
       errors: [{ messageId: "noEmDash" }]
     }
   ]
+});
+
+const jsxTester = new RuleTester({
+  languageOptions: {
+    ecmaVersion: 2020,
+    sourceType: "module",
+    parserOptions: { ecmaFeatures: { jsx: true } }
+  }
+});
+
+ruleTester.run("no-em-dash (dashes option)", rule, {
+  valid: [
+    // Default stays em dash only: other dashes are allowed
+    { code: 'const a = "\u2013 \u2212 \u2010";' },
+    // Explicit em only
+    { code: 'const a = "\u2013";', options: [{ dashes: ["em"] }] },
+    // En selected: em is not flagged
+    { code: 'const a = "\u2014";', options: [{ dashes: ["en"] }] },
+    // Group "style" does not include lookalikes
+    { code: 'const a = "\u2212";', options: [{ dashes: ["style"] }] },
+    // Group "lookalike" does not include style dashes
+    { code: 'const a = "\u2014 \u2013";', options: [{ dashes: ["lookalike"] }] },
+    // Hyphen-minus is never flagged
+    { code: 'const a = "a-b";', options: [{ dashes: ["all"] }] }
+  ],
+  invalid: [
+    {
+      code: 'const a = "pages 1\u20135";',
+      options: [{ dashes: ["en"] }],
+      errors: [{ messageId: "noDash", data: { name: "En dash", codePoint: "U+2013" } }]
+    },
+    {
+      code: 'const a = "\u2212 5";',
+      options: [{ dashes: ["minus"] }],
+      errors: [{ messageId: "noDash", data: { name: "Minus sign", codePoint: "U+2212" } }]
+    },
+    // Em dash in a string still uses the original message
+    {
+      code: 'const a = "\u2014 \u2013";',
+      options: [{ dashes: ["em", "en"] }],
+      errors: [{ messageId: "noEmDash" }, { messageId: "noDash" }]
+    },
+    // Template literals
+    {
+      code: "const a = `x \u2011 y`;",
+      options: [{ dashes: ["non-breaking-hyphen"] }],
+      errors: [{ messageId: "noDash", data: { name: "Non-breaking hyphen", codePoint: "U+2011" } }]
+    },
+    // Groups
+    {
+      code: 'const a = "\u2014 \u2013 \u2015 \u2E3A \u2E3B";',
+      options: [{ dashes: ["style"] }],
+      errors: [
+        { messageId: "noEmDash" },
+        { messageId: "noDash" },
+        { messageId: "noDash" },
+        { messageId: "noDash" },
+        { messageId: "noDash" }
+      ]
+    },
+    {
+      code: 'const a = "\u2010 \u2011 \u2012 \u2212 \uFE58 \uFE63";',
+      options: [{ dashes: ["lookalike"] }],
+      errors: Array(6).fill({ messageId: "noDash" })
+    },
+    {
+      code: 'const a = "\u2014 \u2013 \u2212 \uFE63";',
+      options: [{ dashes: ["all"] }],
+      errors: [
+        { messageId: "noEmDash" },
+        { messageId: "noDash" },
+        { messageId: "noDash" },
+        { messageId: "noDash" }
+      ]
+    }
+  ]
+});
+
+ruleTester.run("no-em-dash (checkComments option)", rule, {
+  valid: [
+    // Off by default
+    { code: "// a \u2014 b\nconst a = 1;" },
+    { code: "/* a \u2014 b */\nconst a = 1;" },
+    { code: "// a \u2014 b", options: [{ checkComments: false }] },
+    // On, but no matching dash
+    { code: "// a - b \u2013 c", options: [{ checkComments: true }] }
+  ],
+  invalid: [
+    {
+      code: "// a \u2014 b",
+      options: [{ checkComments: true }],
+      errors: [{
+        messageId: "noDash",
+        data: { name: "Em dash", codePoint: "U+2014" },
+        line: 1,
+        column: 6,
+        endColumn: 7
+      }]
+    },
+    {
+      code: "const a = 1;\n/* one\n two \u2014 three */",
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noDash", line: 3, column: 6, endColumn: 7 }]
+    },
+    // Several matches in one comment are reported separately
+    {
+      code: "// \u2014 \u2013",
+      options: [{ checkComments: true, dashes: ["em", "en"] }],
+      errors: [
+        { messageId: "noDash", column: 4 },
+        { messageId: "noDash", column: 6 }
+      ]
+    },
+    // Comments and strings are both checked
+    {
+      code: 'const a = "\u2014"; // \u2014',
+      options: [{ checkComments: true }],
+      errors: [{ messageId: "noEmDash" }, { messageId: "noDash" }]
+    }
+  ]
+});
+
+jsxTester.run("no-em-dash (checkJSXText option)", rule, {
+  valid: [
+    // Off by default
+    { code: "const a = <p>a \u2014 b</p>;" },
+    { code: "const a = <p>a \u2014 b</p>;", options: [{ checkJSXText: false }] },
+    // On, but no matching dash
+    { code: "const a = <p>a - b \u2013 c</p>;", options: [{ checkJSXText: true }] },
+    // Attribute strings are plain literals: still governed by the default
+    { code: 'const a = <p title="a \u2013 b" />;' }
+  ],
+  invalid: [
+    {
+      code: "const a = <p>a \u2014 b</p>;",
+      options: [{ checkJSXText: true }],
+      errors: [{
+        messageId: "noDash",
+        data: { name: "Em dash", codePoint: "U+2014" },
+        line: 1,
+        column: 16,
+        endColumn: 17
+      }]
+    },
+    {
+      code: "const a = (\n  <p>\n    one \u2013 two\n  </p>\n);",
+      options: [{ checkJSXText: true, dashes: ["en"] }],
+      errors: [{ messageId: "noDash", line: 3, column: 9 }]
+    },
+    // Entities are decoded, so the report falls back to the whole text node
+    {
+      code: "const a = <p>a &mdash; b</p>;",
+      options: [{ checkJSXText: true }],
+      errors: [{ messageId: "noDash", line: 1, column: 14 }]
+    },
+    // Attribute strings are still checked as literals
+    {
+      code: 'const a = <p title="a \u2014 b" />;',
+      errors: [{ messageId: "noEmDash" }]
+    }
+  ]
+});
+
+describe("Rule schema", () => {
+  const lint = (ruleOptions) =>
+    new Linter().verify("const a = 1;", {
+      plugins: { x: { rules: { r: rule } } },
+      rules: { "x/r": ["error", ...ruleOptions] }
+    });
+
+  test("rejects unknown dash names", () => {
+    expect(() => lint([{ dashes: ["nope"] }])).toThrow(/allowed values/);
+  });
+
+  test("rejects unknown options", () => {
+    expect(() => lint([{ other: true }])).toThrow(/other/);
+  });
+
+  test("accepts a valid configuration", () => {
+    expect(lint([{ dashes: ["en", "lookalike"], checkComments: true, checkJSXText: true }])).toEqual([]);
+  });
 });
 
 // Additional test to verify the plugin exports

@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+### Added
+
+- `dashes` option to also report en dash, horizontal bar, two-em and three-em dashes, hyphen, non-breaking hyphen, figure dash, minus sign and the small forms, by name or via the `style`, `lookalike` and `all` groups.
+- `checkComments` and `checkJSXText` options to check comments and JSX text. All new options are opt-in; the default behavior (em dash in strings and template literals) is unchanged.
+
 ## [1.0.17] - 2026-12-13
 
 ### Fixed
