@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-31
+
+### Fixed
+
+- Resolve the `minimatch` Dependabot alert (GHSA-p9q2-3w37-w9wr) in development dependencies by updating the lockfile to 11.0.31.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
