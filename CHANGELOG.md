@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-31
+
+### Fixed
+
+- Resolve the `glob` and `js-yaml` Dependabot alerts in development dependencies by overriding `glob` to `^15.0.14` and `js-yaml` to 4.3.3.
+
 ## [1.1.1] - 2026-12-31
 
 ### Fixed
